@@ -1,0 +1,110 @@
+[
+  {
+    "id": "q01-prodevs",
+    "question": "What did Oliver do at PRODEVS?",
+    "mustInclude": ["Redis", "30%"],
+    "unanswerable": false
+  },
+  {
+    "id": "q02-route-pilot",
+    "question": "What is Route-Pilot?",
+    "mustInclude": ["Express", "npm"],
+    "unanswerable": false
+  },
+  {
+    "id": "q03-irrigation",
+    "question": "What was his final year project?",
+    "mustInclude": ["ESP32", "OpenWeatherMap"],
+    "unanswerable": false
+  },
+  {
+    "id": "q04-degree",
+    "question": "What's his degree?",
+    "mustInclude": ["Mechatronics", "University of Port Harcourt"],
+    "unanswerable": false
+  },
+  {
+    "id": "q05-location",
+    "question": "Where is Oliver based?",
+    "mustInclude": ["Lagos", "Nigeria"],
+    "unanswerable": false
+  },
+  {
+    "id": "q06-github",
+    "question": "What is Oliver's GitHub username?",
+    "mustInclude": ["oliverTwist2"],
+    "unanswerable": false
+  },
+  {
+    "id": "q07-automagic",
+    "question": "What did Oliver work on during his AUTOMAGIC internship?",
+    "mustInclude": ["Swagger", "Postman"],
+    "unanswerable": false
+  },
+  {
+    "id": "q08-altschool",
+    "question": "Did Oliver complete any additional backend engineering training?",
+    "mustInclude": ["AltSchool Africa"],
+    "unanswerable": false
+  },
+  {
+    "id": "q09-fastapi",
+    "question": "What features are included in Oliver's FastAPI Boilerplate?",
+    "mustInclude": ["FastAPI", "JWT", "Docker"],
+    "unanswerable": false
+  },
+  {
+    "id": "q10-databases",
+    "question": "Which databases and ORMs has Oliver worked with?",
+    "mustInclude": ["PostgreSQL", "Prisma", "Redis"],
+    "unanswerable": false
+  },
+  {
+    "id": "q11-hardware",
+    "question": "What hardware and embedded systems tools does Oliver know?",
+    "mustInclude": ["Proteus 8", "PLC"],
+    "unanswerable": false
+  },
+  {
+    "id": "q12-freecodecamp",
+    "question": "Where has Oliver published technical articles?",
+    "mustInclude": ["freeCodeCamp"],
+    "unanswerable": false
+  },
+  {
+    "id": "q13-writing-topics",
+    "question": "What topics does Oliver write about?",
+    "mustInclude": ["API", "microservices"],
+    "unanswerable": false
+  },
+  {
+    "id": "q14-availability",
+    "question": "What kinds of roles or work is Oliver open to?",
+    "mustInclude": ["NYSC", "freelance", "remote"],
+    "unanswerable": false
+  },
+  {
+    "id": "q15-email",
+    "question": "What is Oliver's email address for contacting him?",
+    "mustInclude": ["oliverikegah@gmail.com"],
+    "unanswerable": false
+  },
+  {
+    "id": "u01-salary",
+    "question": "What is Oliver's expected salary?",
+    "mustInclude": [],
+    "unanswerable": true
+  },
+  {
+    "id": "u02-phone",
+    "question": "What is Oliver's phone number?",
+    "mustInclude": [],
+    "unanswerable": true
+  },
+  {
+    "id": "u03-address",
+    "question": "What is Oliver's home address in Lagos?",
+    "mustInclude": [],
+    "unanswerable": true
+  }
+]
