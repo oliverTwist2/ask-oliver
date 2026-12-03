@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ask Oliver — Portfolio Assistant</title>
+    <style>
+      :root {
+        --bg: #0b0f17;
+        --surface: #121826;
+        --surface-2: #1a2234;
+        --border: #263147;
+        --text: #e6edf7;
+        --muted: #93a4bd;
+        --accent: #38bdf8;
+        --accent-strong: #0ea5e9;
+        --user-bg: #1e3a5f;
+        --error-bg: #3b1720;
+        --error-border: #88253a;
+        --error-text: #fecdd3;
+        --radius: 14px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Inter, system-ui, sans-serif;
+        line-height: 1.5;
+      }
+
+      .app {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        max-width: 820px;
+        margin: 0 auto;
+        background: var(--surface);
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+
+      @media (max-width: 820px) {
+        .app {
+          border-left: none;
+          border-right: none;
+        }
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(18, 24, 38, 0.95);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #0ea5e9, #22c55e);
+        color: #06101a;
+        font-weight: 700;
+        font-size: 15px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .brand-text h1 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+      }
+
+      .brand-text p {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .btn-secondary {
+        background: var(--surface-2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 7px 12px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: border-color 0.15s, background 0.15s;
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        border-color: var(--accent);
+        background: #202a40;
+      }
+
+      .btn-secondary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      main {
+        flex: 1;
+        overflow-y: auto;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .empty-state {
+        margin: auto 0;
+        text-align: center;
+        padding: 20px 10px;
+      }
+
+      .empty-state h2 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        font-weight: 650;
+      }
+
+      .empty-state p {
+        margin: 0 auto 20px;
+        max-width: 460px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .starters {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .starter-btn {
+        background: var(--surface-2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 9px 14px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: border-color 0.15s, transform 0.1s;
+      }
+
+      .starter-btn:hover:not(:disabled) {
+        border-color: var(--accent);
+        transform: translateY(-1px);
+      }
+
+      .starter-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .msg-row {
+        display: flex;
+        flex-direction: column;
+        max-width: 86%;
+      }
+
+      .msg-row.user {
+        align-self: flex-end;
+        align-items: flex-end;
+      }
+
+      .msg-row.assistant {
+        align-self: flex-start;
+        align-items: flex-start;
+      }
+
+      .msg-role {
+        font-size: 11px;
+        color: var(--muted);
+        margin: 0 4px 4px;
+      }
+
+      .bubble {
+        padding: 10px 14px;
+        border-radius: var(--radius);
+        font-size: 14px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .msg-row.user .bubble {
+        background: var(--user-bg);
+        border: 1px solid #2b5284;
+        border-bottom-right-radius: 4px;
+      }
+
+      .msg-row.assistant .bubble {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-bottom-left-radius: 4px;
+      }
+
+      .typing {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 13px;
+        padding: 8px 12px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        align-self: flex-start;
+      }
+
+      .dots {
+        display: inline-flex;
+        gap: 4px;
+      }
+
+      .dots span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        animation: bounce 1.2s infinite ease-in-out;
+      }
+
+      .dots span:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+
+      .dots span:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+
+      @keyframes bounce {
+        0%,
+        80%,
+        100% {
+          opacity: 0.3;
+          transform: translateY(0);
+        }
+        40% {
+          opacity: 1;
+          transform: translateY(-3px);
+        }
+      }
+
+      .error-banner {
+        display: none;
+        margin: 0 18px 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--error-bg);
+        border: 1px solid var(--error-border);
+        color: var(--error-text);
+        font-size: 13px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .error-banner.visible {
+        display: flex;
+      }
+
+      .error-dismiss {
+        background: transparent;
+        border: none;
+        color: var(--error-text);
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 2px 6px;
+      }
+
+      footer {
+        padding: 12px 18px 14px;
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      .composer {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+      }
+
+      textarea {
+        flex: 1;
+        resize: none;
+        min-height: 44px;
+        max-height: 130px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font: inherit;
+        font-size: 14px;
+        outline: none;
+      }
+
+      textarea:focus {
+        border-color: var(--accent);
+      }
+
+      .send-btn {
+        background: var(--accent-strong);
+        color: #06101a;
+        border: none;
+        border-radius: 10px;
+        padding: 0 16px;
+        height: 44px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: opacity 0.15s;
+      }
+
+      .send-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .meta-row {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 6px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div class="brand">
+          <div class="avatar" aria-hidden="true">OI</div>
+          <div class="brand-text">
+            <h1>Ask Oliver</h1>
+            <p>AI assistant for Oliver Ikegah — Backend Dev &amp; Technical Writer</p>
+          </div>
+        </div>
+        <button id="newChatBtn" class="btn-secondary" type="button">
+          New chat
+        </button>
+      </header>
+
+      <main id="chatLog" aria-live="polite">
+        <section id="emptyState" class="empty-state">
+          <h2>Hi! Ask me about Oliver.</h2>
+          <p>
+            I can share details on Oliver's backend experience, projects,
+            GitHub repositories, technical writing, or pass a message to him.
+          </p>
+          <div class="starters">
+            <button
+              class="starter-btn"
+              type="button"
+              data-question="What has Oliver built?"
+            >
+              What has Oliver built?
+            </button>
+            <button
+              class="starter-btn"
+              type="button"
+              data-question="What's his backend stack?"
+            >
+              What's his backend stack?
+            </button>
+            <button
+              class="starter-btn"
+              type="button"
+              data-question="Is he available to work?"
+            >
+              Is he available to work?
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <div id="errorBanner" class="error-banner" role="alert">
+        <span id="errorText"></span>
+        <button
+          id="errorDismiss"
+          class="error-dismiss"
+          type="button"
+          aria-label="Dismiss error"
+        >
+          &times;
+        </button>
+      </div>
+
+      <footer>
+        <form id="chatForm" class="composer">
+          <textarea
+            id="messageInput"
+            rows="1"
+            maxlength="500"
+            placeholder="Ask about Oliver's projects, stack, experience, or leave a message..."
+            aria-label="Message"
+          ></textarea>
+          <button id="sendBtn" class="send-btn" type="submit">Send</button>
+        </form>
+        <div class="meta-row">
+          <span>Answers come only from verified tools &amp; knowledge base</span>
+          <span id="charCount">0 / 500</span>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        const SESSION_KEY = "ask_oliver_session_id";
+        const chatLog = document.getElementById("chatLog");
+        const emptyState = document.getElementById("emptyState");
+        const chatForm = document.getElementById("chatForm");
+        const messageInput = document.getElementById("messageInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const newChatBtn = document.getElementById("newChatBtn");
+        const charCount = document.getElementById("charCount");
+        const errorBanner = document.getElementById("errorBanner");
+        const errorText = document.getElementById("errorText");
+        const errorDismiss = document.getElementById("errorDismiss");
+        const starterButtons = document.querySelectorAll(".starter-btn");
+
+        let isStreaming = false;
+        let typingEl = null;
+
+        function generateUuid() {
+          if (
+            window.crypto &&
+            typeof window.crypto.randomUUID === "function"
+          ) {
+            return window.crypto.randomUUID();
+          }
+          return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
+            /[xy]/g,
+            function (c) {
+              const r = (Math.random() * 16) | 0;
+              const v = c === "x" ? r : (r & 0x3) | 0x8;
+              return v.toString(16);
+            }
+          );
+        }
+
+        function getOrCreateSessionId() {
+          let id = sessionStorage.getItem(SESSION_KEY);
+          if (!id) {
+            id = generateUuid();
+            sessionStorage.setItem(SESSION_KEY, id);
+          }
+          return id;
+        }
+
+        let sessionId = getOrCreateSessionId();
+
+        function showError(msg) {
+          errorText.textContent = msg;
+          errorBanner.classList.add("visible");
+        }
+
+        function clearError() {
+          errorText.textContent = "";
+          errorBanner.classList.remove("visible");
+        }
+
+        function setBusy(busy) {
+          isStreaming = busy;
+          sendBtn.disabled = busy;
+          newChatBtn.disabled = busy;
+          messageInput.disabled = busy;
+          starterButtons.forEach(function (btn) {
+            btn.disabled = busy;
+          });
+        }
+
+        function scrollToBottom() {
+          chatLog.scrollTop = chatLog.scrollHeight;
+        }
+
+        function appendMessage(role, initialText) {
+          if (emptyState && emptyState.parentNode === chatLog) {
+            emptyState.style.display = "none";
+          }
+
+          const row = document.createElement("div");
+          row.className = "msg-row " + role;
+
+          const label = document.createElement("div");
+          label.className = "msg-role";
+          label.textContent = role === "user" ? "You" : "Ask Oliver";
+
+          const bubble = document.createElement("div");
+          bubble.className = "bubble";
+          // Strictly use textContent to prevent XSS from any model or user text
+          bubble.textContent = initialText;
+
+          row.appendChild(label);
+          row.appendChild(bubble);
+          chatLog.appendChild(row);
+          scrollToBottom();
+          return bubble;
+        }
+
+        function showTyping(statusText) {
+          if (!typingEl) {
+            typingEl = document.createElement("div");
+            typingEl.className = "typing";
+
+            const dots = document.createElement("div");
+            dots.className = "dots";
+            dots.appendChild(document.createElement("span"));
+            dots.appendChild(document.createElement("span"));
+            dots.appendChild(document.createElement("span"));
+
+            const label = document.createElement("span");
+            label.className = "typing-label";
+            label.textContent = statusText || "Thinking...";
+
+            typingEl.appendChild(dots);
+            typingEl.appendChild(label);
+            chatLog.appendChild(typingEl);
+          } else if (statusText) {
+            const label = typingEl.querySelector(".typing-label");
+            if (label) label.textContent = statusText;
+          }
+          scrollToBottom();
+        }
+
+        function hideTyping() {
+          if (typingEl && typingEl.parentNode) {
+            typingEl.parentNode.removeChild(typingEl);
+          }
+          typingEl = null;
+        }
+
+        function toolLabel(toolName) {
+          if (toolName === "search_knowledge") return "Searching knowledge base...";
+          if (toolName === "get_github_projects") return "Fetching GitHub repos...";
+          if (toolName === "notify_oliver") return "Sending message to Oliver...";
+          return "Running tool...";
+        }
+
+        async function sendMessage(text) {
+          const trimmed = text.trim();
+          if (!trimmed || isStreaming) return;
+          if (trimmed.length > 500) {
+            showError("Message must be 500 characters or fewer.");
+            return;
+          }
+
+          clearError();
+          setBusy(true);
+          appendMessage("user", trimmed);
+          messageInput.value = "";
+          updateCharCount();
+          showTyping("Thinking...");
+
+          let assistantBubble = null;
+          let accumulated = "";
+
+          try {
+            const response = await fetch("/chat", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                sessionId: sessionId,
+                message: trimmed,
+              }),
+            });
+
+            if (!response.ok) {
+              let errMsg = "Something went wrong (" + response.status + ").";
+              try {
+                const body = await response.json();
+                if (body && typeof body.error === "string") {
+                  errMsg = body.error;
+                }
+              } catch (_) {}
+              hideTyping();
+              showError(errMsg);
+              return;
+            }
+
+            if (!response.body) {
+              hideTyping();
+              showError("Streaming response unavailable.");
+              return;
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = "";
+            let currentEvent = "message";
+
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+
+              const lines = buffer.split(/\r?\n/);
+              buffer = lines.pop() || "";
+
+              for (const line of lines) {
+                if (line.startsWith("event:")) {
+                  currentEvent = line.slice(6).trim();
+                } else if (line.startsWith("data:")) {
+                  const rawData = line.slice(5).trim();
+                  if (!rawData) continue;
+
+                  try {
+                    const payload = JSON.parse(rawData);
+                    if (currentEvent === "tool" && payload.tool) {
+                      showTyping(toolLabel(payload.tool));
+                    } else if (
+                      currentEvent === "delta" &&
+                      typeof payload.text === "string"
+                    ) {
+                      hideTyping();
+                      if (!assistantBubble) {
+                        assistantBubble = appendMessage("assistant", "");
+                      }
+                      accumulated += payload.text;
+                      assistantBubble.textContent = accumulated;
+                      scrollToBottom();
+                    } else if (currentEvent === "done") {
+                      hideTyping();
+                    }
+                  } catch (_) {}
+                } else if (line === "") {
+                  currentEvent = "message";
+                }
+              }
+            }
+
+            hideTyping();
+            if (!assistantBubble && !accumulated) {
+              showError("No response received. Please try again.");
+            }
+          } catch (_) {
+            hideTyping();
+            showError("Network error. Please check your connection and try again.");
+          } finally {
+            setBusy(false);
+            messageInput.focus();
+          }
+        }
+
+        function updateCharCount() {
+          charCount.textContent = messageInput.value.length + " / 500";
+        }
+
+        chatForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          void sendMessage(messageInput.value);
+        });
+
+        messageInput.addEventListener("input", updateCharCount);
+
+        messageInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            void sendMessage(messageInput.value);
+          }
+        });
+
+        starterButtons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const q = btn.getAttribute("data-question");
+            if (q) void sendMessage(q);
+          });
+        });
+
+        newChatBtn.addEventListener("click", function () {
+          if (isStreaming) return;
+          clearError();
+          hideTyping();
+          sessionId = generateUuid();
+          sessionStorage.setItem(SESSION_KEY, sessionId);
+
+          const rows = chatLog.querySelectorAll(".msg-row");
+          rows.forEach(function (r) {
+            r.remove();
+          });
+          if (emptyState) {
+            emptyState.style.display = "block";
+          }
+          messageInput.value = "";
+          updateCharCount();
+          messageInput.focus();
+        });
+
+        errorDismiss.addEventListener("click", clearError);
+        updateCharCount();
+      })();
+    </script>
+  </body>
+</html>
