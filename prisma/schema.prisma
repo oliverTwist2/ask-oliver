@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Chunk {
+  id       Int                      @id @default(autoincrement())
+  source   String
+  heading  String
+  content  String
+  tsvector Unsupported("tsvector")?
+
+  @@unique([source, heading])
+  @@index([tsvector], type: Gin)
+  @@map("Chunk")
+}
