@@ -7,3 +7,6 @@ coverage/
 *.log
 npm-debug.log*
 .DS_Store
+prompt.txt
+DEPLOY.md
+.neon

@@ -1,4 +1,4 @@
-import { Redis } from "ioredis";
+import { Redis } from "@upstash/redis";
 import { getConfig } from "../config.js";
 
 export interface SessionMessage {
@@ -19,23 +19,23 @@ const MAX_TURNS = 10;
 
 let redisClient: Redis | null = null;
 
-export function getRedis(): Redis {
+export function getRedis(): RedisLike {
   if (!redisClient) {
-    const { REDIS_URL } = getConfig();
-    redisClient = new Redis(REDIS_URL, {
-      maxRetriesPerRequest: 2,
-      enableReadyCheck: true,
-      lazyConnect: false,
-    });
+    getConfig();
+    redisClient = Redis.fromEnv();
   }
-  return redisClient;
+  return {
+    get: (key) => redisClient!.get<string>(key),
+    set: (key, value, _expiryMode, time) =>
+      redisClient!.set(key, value, { ex: time }),
+    incr: (key) => redisClient!.incr(key),
+    expire: (key, seconds) => redisClient!.expire(key, seconds),
+    ping: () => redisClient!.ping(),
+  };
 }
 
 export async function disconnectRedis(): Promise<void> {
-  if (redisClient) {
-    await redisClient.quit();
-    redisClient = null;
-  }
+  redisClient = null;
 }
 
 export function sessionKey(sessionId: string): string {
